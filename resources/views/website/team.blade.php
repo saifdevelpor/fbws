@@ -60,7 +60,7 @@
                                         <h5 class="team-member-card__name" lang="ur" dir="rtl">{{ $user->name }}</h5>
                                         <span class="member-badge {{ $badgeMod }}" lang="{{ $locale }}" dir="{{ $dir }}">{{ $displayPosition }}</span>
                                         <p class="team-member-card__meta mb-0">
-                                            <i class="bi bi-calendar3 me-1"></i>{{ __('team.joined_on') }}: {{ $user->created_at->format('M d, Y') }}
+                                            {{ $user->created_at ? $user->created_at->format('M d, Y') : 'N/A' }}
                                         </p>
                                     </div>
                                 </article>

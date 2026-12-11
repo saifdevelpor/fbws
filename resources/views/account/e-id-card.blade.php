@@ -474,8 +474,11 @@
         $photo = $cardUser->profile_photo ? asset($cardUser->profile_photo) : $fallbackPhoto;
         $logo = asset('assets/logo3.png');
         $memberId = 'FBWS-' . str_pad((string) ($cardUser->id ?? 0), 4, '0', STR_PAD_LEFT);
-        $validUpto = optional($cardUser->created_at)->copy()->addYears(2)->format('M Y') ?? now()->addYears(2)->format('M Y');
-        $joinedOn = $cardUser->created_at ? $cardUser->created_at->timezone(config('app.timezone'))->format('d M Y') : 'NA';
+        $joinedAt = $cardUser->created_at
+            ? \Illuminate\Support\Carbon::parse($cardUser->created_at)->timezone(config('app.timezone'))
+            : null;
+        $validUpto = ($joinedAt ? $joinedAt->copy() : now(config('app.timezone')))->addYearsNoOverflow(2)->format('M Y');
+        $joinedOn = $joinedAt ? $joinedAt->format('d M Y') : 'NA';
         $backUrl = $isAdminView ? route('user-management') : route('profile');
         $roleLabel = $cardUser->position ?: ucfirst((string) ($cardUser->role ?? 'Member'));
     @endphp

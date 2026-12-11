@@ -13,8 +13,11 @@
     $photo = $cardUser->profile_photo ? asset($cardUser->profile_photo) : $fallbackPhoto;
     $logo = asset('assets/logo3.png');
     $memberId = 'FBWS-' . str_pad((string) ($cardUser->id ?? 0), 4, '0', STR_PAD_LEFT);
-    $validUpto = optional($cardUser->created_at)->copy()->addYears(2)->format('M Y') ?? now()->addYears(2)->format('M Y');
-    $joinedOn = $cardUser->created_at ? $cardUser->created_at->timezone(config('app.timezone'))->format('d M Y') : 'NA';
+    $joinedAt = $cardUser->created_at
+        ? \Illuminate\Support\Carbon::parse($cardUser->created_at)->timezone(config('app.timezone'))
+        : null;
+    $validUpto = ($joinedAt ? $joinedAt->copy() : now(config('app.timezone')))->addYearsNoOverflow(2)->format('M Y');
+    $joinedOn = $joinedAt ? $joinedAt->format('d M Y') : 'NA';
     $backUrl = $isAdminView ? route('user-management') : route('profile');
     $roleLabel = $cardUser->position ?: ucfirst((string) ($cardUser->role ?? 'Member'));
     $actualRole = ucfirst((string) ($cardUser->role ?? 'Member'));
@@ -61,81 +64,79 @@
     .eid-btn-download { color:#fff; background:linear-gradient(135deg,#2b5c88,#173656); box-shadow:0 12px 24px rgba(23,54,86,.2); }
     .eid-btn-print { color:#fff; background:linear-gradient(135deg,#7f1010,#5d0d0d); box-shadow:0 12px 24px rgba(127,16,16,.18); }
     .eid-stage {
-        border-radius:24px; padding:18px; background:linear-gradient(180deg,rgba(248,250,252,.98),rgba(255,255,255,.98));
+        border-radius:24px; padding:28px; background:linear-gradient(180deg,rgba(248,250,252,.98),rgba(255,255,255,.98));
         border:1px solid #e6edf5; box-shadow:0 18px 40px rgba(15,23,42,.06);
     }
-    .eid-grid { display:grid; grid-template-columns:repeat(2,minmax(280px,330px)); gap:14px; justify-content:center; }
+    .eid-grid { display:grid; grid-template-columns:repeat(2,minmax(360px,440px)); gap:24px; justify-content:center; }
     .eid-card {
-        width:100%; min-height:452px; background:#fff; border:1px solid #d9e3ee; border-radius:20px;
-        overflow:hidden; box-shadow:0 14px 28px rgba(15,23,42,.08); position:relative;
+        width:100%; aspect-ratio:85.6 / 54; min-height:0; background:#fff; border:1px solid #d9e3ee; border-radius:18px;
+        overflow:hidden; box-shadow:0 18px 38px rgba(15,23,42,.14); position:relative; isolation:isolate;
     }
-    .eid-card::before { content:""; position:absolute; inset:10px; border:1px solid rgba(18,32,51,.08); border-radius:14px; pointer-events:none; }
-    .eid-front-head { display:flex; justify-content:space-between; gap:10px; padding:18px 18px 8px; align-items:flex-start; }
+    .eid-card::before { content:""; position:absolute; inset:8px; z-index:-1; border:1px solid rgba(18,32,51,.1); border-radius:12px; pointer-events:none; }
+    .eid-front-head { position:absolute; inset:0 0 auto; height:25%; display:flex; justify-content:space-between; gap:10px; padding:12px 16px; align-items:center; background:linear-gradient(110deg,#fff 0%,#f4f8fc 72%,#e9f1f8 100%); border-bottom:1px solid #e4ebf2; }
     .eid-brand { display:flex; gap:10px; align-items:center; }
-    .eid-brand img { width:48px; height:48px; object-fit:contain; border-radius:12px; border:1px solid rgba(18,32,51,.1); background:#fff; padding:4px; }
-    .eid-brand-title { font-size:10px; line-height:1.4; font-weight:900; text-transform:uppercase; color:#122033; }
-    .eid-brand-sub { display:block; margin-top:4px; font-size:9px; letter-spacing:.11em; color:#607287; }
-    .eid-chip { padding:7px 10px; border-radius:999px; background:#f9eee6; color:#7f1010; font-size:10px; font-weight:900; letter-spacing:.12em; }
-    .eid-photo { width:110px; height:128px; margin:8px auto 12px; padding:5px; border-radius:14px; border:1px solid rgba(18,32,51,.12); background:linear-gradient(180deg,#e6f7ff 0%,#fff 100%); }
+    .eid-brand img { width:42px; height:42px; object-fit:contain; border-radius:10px; border:1px solid rgba(18,32,51,.1); background:#fff; padding:3px; }
+    .eid-brand-title { font-size:12px; line-height:1.35; font-weight:900; text-transform:uppercase; color:#122033; }
+    .eid-brand-sub { display:block; margin-top:3px; font-size:8px; letter-spacing:.1em; color:#607287; }
+    .eid-chip { padding:6px 9px; border-radius:999px; background:#f9eee6; color:#7f1010; font-size:9px; font-weight:900; letter-spacing:.1em; }
+    .eid-photo { position:absolute; left:18px; top:31%; width:25%; height:57%; margin:0; padding:4px; border-radius:13px; border:1px solid rgba(18,32,51,.12); background:linear-gradient(180deg,#e6f7ff 0%,#fff 100%); box-shadow:0 5px 14px rgba(15,23,42,.1); }
     .eid-photo img { width:100%; height:100%; object-fit:cover; border-radius:10px; }
-    .eid-front-body { padding:0 16px 64px; text-align:center; }
-    .eid-name { margin:0; font-size:21px; line-height:1.12; font-weight:900; color:#101827; }
-    .eid-role { margin:6px 0 0; color:#334a65; font-size:14px; font-weight:800; }
-    .eid-member-id { margin:8px auto 10px; width:82%; padding-top:8px; border-top:2px solid rgba(127,16,16,.35); font-size:14px; font-weight:900; }
-    .eid-mini-grid, .eid-back-grid { display:grid; gap:8px; }
-    .eid-box { text-align:left; padding:9px 11px; border-radius:14px; background:#f8fbff; border:1px solid #e4edf7; }
-    .eid-box span { display:block; margin-bottom:4px; font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#607287; }
-    .eid-box strong { display:block; font-size:13px; color:#122033; line-height:1.4; word-break:break-word; }
+    .eid-front-body { position:absolute; left:31%; right:16px; top:30%; bottom:12%; padding:0; text-align:left; }
+    .eid-name { margin:0; font-size:clamp(15px,2vw,21px); line-height:1.15; font-weight:900; color:#101827; }
+    .eid-role { margin:4px 0 0; color:#334a65; font-size:12px; font-weight:800; }
+    .eid-member-id { display:inline-block; margin:7px 0; padding:4px 9px; border-radius:6px; background:#7f1010; color:#fff; font-size:11px; font-weight:900; letter-spacing:.04em; }
+    .eid-mini-grid, .eid-back-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+    .eid-mini-grid { width:calc(100% - 48px); margin-top:-5px; }
+    .eid-back-grid { margin-top:28px; }
+    .eid-box { min-width:0; text-align:left; padding:8px 10px; border-radius:9px; background:#f8fbff; border:1px solid #e4edf7; }
+    .eid-box span { display:block; margin-bottom:2px; font-size:7px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#607287; }
+    .eid-box strong { display:block; font-size:10px; color:#122033; line-height:1.25; word-break:break-word; }
     .eid-qr-wrap {
-        margin: 10px auto 0;
-        width: 98px;
-        text-align: center;
+        position:absolute; right:0; bottom:0; width:42px; text-align:center;
     }
     .eid-qr-wrap img {
-        width: 98px;
-        height: 98px;
-        border-radius: 12px;
+        width: 38px;
+        height: 38px;
+        border-radius: 6px;
         border: 1px solid #dbe5f0;
         background: #fff;
-        padding: 4px;
+        padding: 2px;
     }
     .eid-qr-wrap span {
         display: block;
-        margin-top: 5px;
-        font-size: 9px;
+        margin-top: 2px;
+        font-size: 6px;
         font-weight: 800;
         letter-spacing: .12em;
         color: #607287;
         text-transform: uppercase;
     }
-    .eid-front-footer {
-        position:absolute; left:0; right:0; bottom:0; padding:14px 16px; text-align:center; color:#fff;
-        background:linear-gradient(135deg,#7f1010,#5d0d0d); font-size:16px; font-weight:900; letter-spacing:.08em; text-transform:uppercase;
-    }
-    .eid-back { background:linear-gradient(180deg,#f7f9fc 0%,#fff 100%); }
-    .eid-back-body { min-height:452px; padding:14px 14px 12px; display:flex; flex-direction:column; }
-    .eid-back-logo { text-align:center; margin-bottom:10px; }
-    .eid-back-logo img { width:58px; height:58px; object-fit:contain; }
+    .eid-front-footer { position:absolute; left:0; right:0; bottom:0; padding:6px 14px; text-align:center; color:#fff; background:linear-gradient(100deg,#7f1010,#5d0d0d); font-size:9px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; }
+    .eid-back { background:linear-gradient(130deg,#f7f9fc 0%,#fff 62%,#f3f7fb 100%); }
+    .eid-back-body { height:100%; padding:16px; display:flex; flex-direction:column; }
+    .eid-back-logo { position:absolute; top:12px; right:16px; margin:0; }
+    .eid-back-logo img { width:35px; height:35px; object-fit:contain; }
     .eid-policy {
-        padding:14px; border-radius:18px; border:1px solid rgba(127,16,16,.08); background:rgba(127,16,16,.04);
-        text-align:center; font-size:12px; font-weight:700; line-height:1.7; color:#2f4258;
+        width:78%; padding:8px 10px; border-radius:10px; border:1px solid rgba(127,16,16,.08); background:rgba(127,16,16,.04);
+        text-align:left; font-size:9px; font-weight:700; line-height:1.4; color:#2f4258;
     }
-    .eid-valid { margin-top:12px; text-align:center; }
-    .eid-valid strong { display:block; font-size:13px; }
-    .eid-sign { width:106px; margin:10px auto 0; padding:10px 8px 8px; border-radius:10px; border:1px solid rgba(18,32,51,.16); background:#fff; }
-    .eid-sign-mark { font-family:"Brush Script MT",cursive; font-size:27px; line-height:1; color:#93aec8; }
-    .eid-sign small { display:block; margin-top:2px; font-size:11px; font-weight:800; }
-    .eid-return { margin-top:auto; padding-top:12px; }
-    .eid-return small { display:block; margin-bottom:6px; font-size:11px; color:#607287; font-weight:700; }
-    .eid-office { padding:14px; border-radius:0 0 14px 14px; background:#111; color:#fff; text-align:center; }
-    .eid-office strong { display:block; font-size:13px; line-height:1.45; margin-bottom:4px; }
-    .eid-office p { margin:0; font-size:11px; line-height:1.55; color:rgba(255,255,255,.82); }
+    .eid-valid { position:absolute; left:16px; right:16px; bottom:21%; display:flex; align-items:center; justify-content:space-between; text-align:left; }
+    .eid-valid strong { display:block; font-size:10px; color:#7f1010; }
+    .eid-sign { position:static; flex:0 0 72px; padding:4px; border-radius:8px; border:1px solid rgba(18,32,51,.16); background:#fff; text-align:center; }
+    .eid-sign-mark { font-family:"Brush Script MT",cursive; font-size:17px; line-height:1; color:#718ba4; }
+    .eid-sign small { display:block; margin-top:1px; font-size:7px; font-weight:800; }
+    .eid-return { position:absolute; left:16px; right:16px; bottom:12px; margin:0; padding:0; }
+    .eid-return small { display:block; margin-bottom:4px; font-size:7px; color:#607287; font-weight:700; }
+    .eid-office { padding:6px 8px; border-radius:7px; background:#111; color:#fff; text-align:center; }
+    .eid-office strong { display:block; font-size:9px; line-height:1.25; margin-bottom:2px; }
+    .eid-office p { margin:0; font-size:7px; line-height:1.25; color:rgba(255,255,255,.82); }
     .eid-urdu {
         font-family: "Noto Nastaliq Urdu", "Segoe UI", serif;
         direction: rtl;
     }
-    @media (max-width: 991px) { .eid-grid { grid-template-columns:1fr; } }
+    @media (max-width: 991px) { .eid-grid { grid-template-columns:minmax(0,560px); } }
     @media print {
+        html, body { width:100%; height:100%; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
         body * {
             visibility: hidden !important;
         }
@@ -148,43 +149,59 @@
         }
         .eid-stage {
             position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
-            width: 690px !important;
-            margin: 0 auto !important;
+            left: 50% !important;
+            top: 50% !important;
+            width: auto !important;
+            transform: translate(-50%, -50%) !important;
         }
         .eid-grid {
-            grid-template-columns: repeat(2, 338px) !important;
-            gap: 12px !important;
-            align-items: start !important;
+            grid-template-columns: repeat(2, 85.6mm) !important;
+            gap: 6mm !important;
+            align-items: center !important;
         }
         .eid-card {
-            min-height: 430px !important;
-            box-shadow:none;
+            width:85.6mm !important;
+            height:54mm !important;
+            min-height:54mm !important;
+            aspect-ratio:auto !important;
+            border-radius:3mm !important;
+            box-shadow:none !important;
             break-inside: avoid !important;
             page-break-inside: avoid !important;
         }
-        .eid-photo {
-            width: 96px !important;
-            height: 112px !important;
-            margin-bottom: 8px !important;
-        }
-        .eid-name {
-            font-size: 18px !important;
-        }
-        .eid-role,
-        .eid-member-id,
-        .eid-box strong,
-        .eid-policy,
-        .eid-valid strong,
-        .eid-office p {
-            font-size: 12px !important;
-        }
-        .eid-qr-wrap img {
-            width: 72px !important;
-            height: 72px !important;
-        }
-        @page { size: A4 landscape; margin: 4mm; }
+        .eid-stage, .eid-grid { overflow:visible !important; }
+        .eid-front-head { padding:2.5mm 3mm !important; }
+        .eid-brand img { width:10mm !important; height:10mm !important; }
+        .eid-brand-title { font-size:7pt !important; }
+        .eid-brand-sub { font-size:5pt !important; }
+        .eid-chip { font-size:5.5pt !important; padding:1.2mm 2mm !important; }
+        .eid-photo { left:3mm !important; padding:1mm !important; border-radius:2mm !important; }
+        .eid-front-body { right:3mm !important; }
+        .eid-name { font-size:11pt !important; }
+        .eid-role { font-size:7pt !important; }
+        .eid-member-id { font-size:6.5pt !important; margin:1mm 0 !important; padding:1mm 2mm !important; }
+        .eid-mini-grid, .eid-back-grid { gap:1mm !important; }
+        .eid-mini-grid { margin-top:0 !important; }
+        .eid-box { padding:1.2mm 1.5mm !important; border-radius:1.5mm !important; }
+        .eid-box span { font-size:4.2pt !important; }
+        .eid-box strong { font-size:5.8pt !important; }
+        .eid-qr-wrap img { width:8mm !important; height:8mm !important; }
+        .eid-qr-wrap span { font-size:4pt !important; }
+        .eid-front-footer { padding:1.3mm !important; font-size:5.5pt !important; }
+        .eid-back-body { padding:3mm !important; }
+        .eid-back-grid { margin-top:3mm !important; }
+        .eid-back-logo { top:2.5mm !important; right:3mm !important; }
+        .eid-back-logo img { width:9mm !important; height:9mm !important; }
+        .eid-policy { font-size:5.5pt !important; padding:2mm !important; }
+        .eid-valid { left:3mm !important; right:3mm !important; bottom:15mm !important; }
+        .eid-valid strong { font-size:6pt !important; }
+        .eid-sign { flex-basis:18mm !important; }
+        .eid-sign-mark { font-size:10pt !important; }
+        .eid-sign small, .eid-return small, .eid-office p { font-size:4.5pt !important; }
+        .eid-office { padding:1.5mm !important; }
+        .eid-office strong { font-size:5.5pt !important; }
+        .eid-return { left:3mm !important; right:3mm !important; bottom:2.5mm !important; }
+        @page { size: A4 landscape; margin: 10mm; }
     }
 </style>
 
@@ -194,7 +211,7 @@
             <div>
                 <h1>E ID-Card</h1>
                 <p>{{ $isAdminView ? 'Selected member card preview for admin.' : 'Your member card is now inside the portal layout.' }}</p>
-                <div class="eid-note">Number field ko compact card mein visible kar diya gaya hai.</div>
+                <div class="eid-note">Landscape ID-card preview · standard card size · print-ready front and back</div>
             </div>
             <div class="eid-toolbar">
                 <a href="{{ $backUrl }}" class="eid-btn-back">Back</a>
